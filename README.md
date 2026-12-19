@@ -69,6 +69,31 @@ qa_system/
 
 Note: predictions and recommendations are decision support for a human advisor, not guarantees.
 
+## Data Lab (general analysis workbench)
+
+Page **Data Lab** works with *any* CSV/Excel table: no column name is hard-coded. Tabs follow the course requirements:
+
+| Tab | What it does |
+|---|---|
+| Dashboard | rows/columns, types, missing, duplicates, data-quality score (0-100), automatic insights |
+| Data explorer | first/last records, dtypes, descriptive statistics, categorical summary |
+| Data cleaning | automatic quality report; recommended recipe with a justification per step; manual steps (duplicates, drop, impute mean/median/mode/constant/ffill/interpolate, type conversion, IQR/z-score outliers, text standardisation, replace); step log with before/after counts; recipe saved as JSON and replayable on another file |
+| EDA | univariate (+normality, Q-Q), bivariate with the right test chosen automatically (Pearson/Spearman, Welch t, ANOVA, chi-square, effect sizes), correlation (3 methods), group-by, PCA / pair plot |
+| Visualization | histogram, bar, pie, box, violin, scatter (+trend), line, heatmap, count plot; column filters; HTML download |
+| Preprocessing | target and problem type, scaling (Standard/MinMax/Robust), one-hot or ordinal encoding, imputation, log / product / square features, K-best selection, class imbalance handling; all fitted on train only |
+| Machine learning | Logistic/Linear, Polynomial, Decision Tree, KNN, SVM, Naive Bayes, Random Forest, Bagging, AdaBoost, Gradient Boosting, Voting, Stacking; hold-out + k-fold CV; accuracy/precision/recall/F1/AUC/confusion matrix/ROC or MAE/MSE/RMSE/R2; "did ensembling help?" verdict; permutation importance; grid-search tuning |
+| Predict | single-row form, batch prediction on a new file, save the model (.joblib) |
+| Clustering | K-Means, Hierarchical, DBSCAN; silhouette, Davies-Bouldin, elbow, PCA view, profiles |
+| Export | cleaned CSV/Excel, analysis workbook, model results CSV, recipe JSON, PDF analysis report |
+
+Built-in examples: a deliberately messy churn table, Wine, Breast cancer, Iris, Diabetes, and the QA system's own student table.
+`tests/lab_newdata.py` runs the Data Lab on tables not used during development (house prices in Excel with text currency and
+dd/mm/yyyy dates, an all-categorical survey in a cp1256 semicolon CSV, a wide multiclass table, and broken files).
+`tests/lab_apptest.py` clicks through the whole workflow headlessly.
+
+Reproducibility: random seed 42 everywhere; preprocessing lives inside the scikit-learn pipeline, so test data never leaks into
+scaling, imputation, encoding or feature selection.
+
 ## Deployment
 
 **Sign-in.** Create accounts (password hashes only, never plain text):
