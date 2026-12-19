@@ -15,7 +15,7 @@ from sklearn.preprocessing import MinMaxScaler, RobustScaler, StandardScaler
 
 from . import analytics as A
 from . import earlywarning as EW
-from .lab import profile as PF
+from . import quality as PF
 
 ITEMS = ["q_teaching", "q_materials", "q_assessment", "q_workload", "q_overall"]
 
