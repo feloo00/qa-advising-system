@@ -1,0 +1,7 @@
+{
+  "data_dir": "data/synthetic",
+  "anonymize_ids": false,
+  "salt": "change-this-salt",
+  "column_map": {},
+  "seed": 42
+}

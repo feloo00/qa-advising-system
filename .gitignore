@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+users.json
+.streamlit/secrets.toml
+data/synthetic/
+data/real/
+data/*.pdf
+*.db
+.claude/
