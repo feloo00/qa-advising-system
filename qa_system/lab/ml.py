@@ -20,6 +20,7 @@ from sklearn.metrics import (accuracy_score, confusion_matrix, davies_bouldin_sc
 from sklearn.model_selection import GridSearchCV, StratifiedKFold, KFold, cross_val_score, train_test_split
 from sklearn.naive_bayes import GaussianNB
 from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
+from sklearn.neural_network import MLPClassifier, MLPRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import PolynomialFeatures, StandardScaler
 from sklearn.svm import SVC, SVR
@@ -36,6 +37,7 @@ def _clf_models():
         "Decision Tree": ("Single", DecisionTreeClassifier(max_depth=6, random_state=RS), "Rule-like, handles non-linearity, high variance"),
         "KNN": ("Single", KNeighborsClassifier(n_neighbors=7), "Distance based, needs scaling"),
         "SVM (RBF)": ("Single", SVC(probability=True, random_state=RS), "Flexible margin classifier"),
+        "Neural Network (MLP)": ("Single", MLPClassifier(hidden_layer_sizes=(64, 32), early_stopping=True, max_iter=800, random_state=RS), "Deep learning: 2 hidden layers; needs scaled inputs and enough rows"),
         "Naive Bayes": ("Single", GaussianNB(), "Fast probabilistic baseline"),
         "Random Forest": ("Ensemble: Bagging", RandomForestClassifier(n_estimators=150, random_state=RS, n_jobs=-1), "Averages many trees -> lower variance"),
         "Bagging (trees)": ("Ensemble: Bagging", BaggingClassifier(DecisionTreeClassifier(random_state=RS), n_estimators=30, random_state=RS, n_jobs=1), "Bootstrap-aggregated trees"),
@@ -49,6 +51,7 @@ def _reg_models():
         "Linear Regression": ("Single", LinearRegression(), "Interpretable baseline"),
         "Polynomial Regression (deg 2)": ("Single", Pipeline([("p", PolynomialFeatures(2, include_bias=False)), ("s", StandardScaler()), ("m", Ridge(alpha=1.0))]), "Captures curvature (ridge-regularised)"),
         "Decision Tree": ("Single", DecisionTreeRegressor(max_depth=6, random_state=RS), "Non-linear, high variance"),
+        "Neural Network (MLP)": ("Single", MLPRegressor(hidden_layer_sizes=(64, 32), early_stopping=True, max_iter=800, random_state=RS), "Deep learning: 2 hidden layers; needs scaled inputs and enough rows"),
         "KNN": ("Single", KNeighborsRegressor(n_neighbors=7), "Distance based, needs scaling"),
         "SVR (RBF)": ("Single", SVR(), "Kernel regression"),
         "Random Forest": ("Ensemble: Bagging", RandomForestRegressor(n_estimators=150, random_state=RS, n_jobs=-1), "Averages many trees -> lower variance"),
@@ -68,6 +71,7 @@ GRIDS = {
     "Decision Tree": {"m__max_depth": [3, 5, 8], "m__min_samples_leaf": [1, 5, 15]},
     "KNN": {"m__n_neighbors": [3, 7, 15, 25]},
     "Logistic Regression": {"m__C": [0.1, 1, 10]},
+    "Neural Network (MLP)": {"m__hidden_layer_sizes": [(32,), (64, 32)], "m__alpha": [1e-4, 1e-2]},
     "SVM (RBF)": {"m__C": [0.5, 1, 5], "m__gamma": ["scale", 0.01]},
 }
 

@@ -551,11 +551,14 @@ def generate(out_dir: str | Path, seed: int = 42, verbose: bool = False) -> Path
     students, enr, mat_eff, iq, diff = simulate(bl, rng)
     surveys = make_surveys(bl, enr, mat_eff, iq, diff, rng)
     surveys, actions = apply_actions(bl, surveys, np.random.default_rng(seed + 3))
-    students.to_csv(out / "students.csv", index=False)
-    enr.to_csv(out / "enrollments.csv", index=False)
-    surveys.to_csv(out / "surveys.csv", index=False)
     make_documents(out, bl, enr, surveys, rng, actions)
     make_timetable(bl, np.random.default_rng(seed + 1)).to_csv(out / "timetable.csv", index=False)
+    # raw export = DIRTY on purpose (nulls, duplicates, inconsistent labels, impossible values); the loader cleans it
+    from .dirt import make_dirty
+    d_students, d_enr, d_surveys = make_dirty(students, enr, surveys, seed)
+    d_students.to_csv(out / "students.csv", index=False)
+    d_enr.to_csv(out / "enrollments.csv", index=False)
+    d_surveys.to_csv(out / "surveys.csv", index=False)
     if verbose:
         print(f"students={len(students)} enrollments={len(enr)} surveys={len(surveys)}")
     return out

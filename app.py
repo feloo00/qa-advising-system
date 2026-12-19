@@ -20,6 +20,7 @@ from qa_system import earlywarning as EW
 from qa_system import impact as IM
 from qa_system.report import build_report
 from qa_system.lab import ui as lab_ui
+from qa_system import pipeline_ui
 from qa_system import analytics as A
 from qa_system import patterns as P
 from qa_system import planner as PL
@@ -647,7 +648,7 @@ def page_patterns(ds, role):
         else:
             m = ew["metrics"]
             c = st.columns(5)
-            c[0].metric("Predictive power (AUC)", f"{m['auc']:.2f}", f"GBM {m['auc_gbm']:.2f}", delta_color="off",
+            c[0].metric("Predictive power (AUC)", f"{m['auc']:.2f}", f"GBM {m['auc_gbm']:.2f} · MLP {m['auc_mlp']:.2f}", delta_color="off",
                         help="Cross-validated. 0.5 = chance, 1.0 = perfect.")
             c[1].metric("Students who later struggled", f"{m['base_rate']:.0%}", f"of {m['n_labelled']} resolved", delta_color="off")
             c[2].metric("Precision in riskiest 20%", f"{m['precision_top20']:.0%}")
@@ -1070,13 +1071,13 @@ def main():
         else:
             role = st.selectbox("Signed in as", list(ROLES), help="Demo mode: pick a role. Create users to require sign-in.")
         pages = ["Overview", "Quality Archive", "Analytics Dashboard", "Performance Patterns", "Academic Advisor",
-                 "Advisor Backtest", "QA Report", "Data Lab"] + (["Data & Settings"] if role.startswith("QA Officer") else [])
+                 "Advisor Backtest", "QA Report", "Data Pipeline", "Data Lab"] + (["Data & Settings"] if role.startswith("QA Officer") else [])
         page = st.radio("Navigate", pages, label_visibility="collapsed")
         st.caption(f"Data: **{ds.path.name}**")
     {"Overview": page_overview, "Quality Archive": page_archive, "Analytics Dashboard": page_dashboard,
      "Performance Patterns": page_patterns, "Academic Advisor": page_advisor,
      "Advisor Backtest": page_backtest, "QA Report": page_report,
-     "Data Lab": lambda ds, role: lab_ui.render(ds)}.get(page, lambda *_: None)(ds, role) \
+     "Data Pipeline": lambda ds, role: pipeline_ui.render(ds), "Data Lab": lambda ds, role: lab_ui.render(ds)}.get(page, lambda *_: None)(ds, role) \
         if page != "Data & Settings" else page_settings(ds, role, cfg)
 
 

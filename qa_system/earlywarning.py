@@ -13,6 +13,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score, roc_curve
+from sklearn.neural_network import MLPClassifier
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -71,14 +72,19 @@ def run(ds: Dataset, k: int = 2, seed: int = 0) -> dict:
     lr = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
                        LogisticRegression(C=0.7, class_weight="balanced", max_iter=1000))
     gb = HistGradientBoostingClassifier(max_depth=3, learning_rate=0.06, max_iter=150, random_state=seed)
+    # small feed-forward neural network (deep-learning comparison): 2 hidden layers, early stopping
+    nn = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
+                       MLPClassifier(hidden_layer_sizes=(32, 16), alpha=1e-2, early_stopping=True, max_iter=600, random_state=seed))
     cv = StratifiedKFold(5, shuffle=True, random_state=seed)
+    p_nn = cross_val_predict(nn, lab[cols], y, cv=cv, method="predict_proba")[:, 1]
+    auc_nn = roc_auc_score(y, p_nn)
     p_lr = cross_val_predict(lr, lab[cols], y, cv=cv, method="predict_proba")[:, 1]
     p_gb = cross_val_predict(gb, lab[cols], y, cv=cv, method="predict_proba")[:, 1]
     auc_lr, auc_gb = roc_auc_score(y, p_lr), roc_auc_score(y, p_gb)
     fpr, tpr, _ = roc_curve(y, p_lr)
     # flagging the riskiest 20 %
     top = p_lr >= np.quantile(p_lr, 0.8)
-    metrics = dict(n_labelled=len(lab), base_rate=float(y.mean()), auc=float(auc_lr), auc_gbm=float(auc_gb),
+    metrics = dict(n_labelled=len(lab), base_rate=float(y.mean()), auc=float(auc_lr), auc_gbm=float(auc_gb), auc_mlp=float(auc_nn),
                    flagged_share=0.2, precision_top20=float(y[top].mean()), recall_top20=float(y[top].sum() / y.sum()),
                    lift_top20=float(y[top].mean() / y.mean()), k=k)
     lr.fit(lab[cols], y)

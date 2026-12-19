@@ -19,6 +19,7 @@ import numpy as np
 import pandas as pd
 
 from .bylaws import Bylaws
+from .cleaning import clean_tables
 
 REQUIRED = {
     "students": ["student_id", "cohort_year"],
@@ -46,6 +47,8 @@ class Dataset:
     key: str = ""
     timetable: pd.DataFrame = field(default_factory=lambda: pd.DataFrame(
         columns=["course_id", "season", "section", "days", "start", "end"]))
+    raw: dict = field(default_factory=dict)          # tables exactly as read from disk (before cleaning)
+    cleaning: list = field(default_factory=list)     # log of every cleaning action
 
     @property
     def terms(self) -> list[str]:
@@ -131,6 +134,10 @@ def load_dataset(path: str | Path, cfg: dict | None = None) -> Dataset:
         if col not in docs.columns:
             docs[col] = default
 
+    # ---- cleaning stage (nulls, duplicates, inconsistent labels, impossible values) - raw copies kept for the UI
+    raw = {"students": students.copy(), "enrollments": enr.copy(), "surveys": surveys.copy()}
+    students, enr, surveys, cleaning = clean_tables(students, enr, surveys, parse_term)
+
     # ---- anonymisation (real data)
     if cfg.get("anonymize_ids"):
         salt = cfg.get("salt", "")
@@ -180,7 +187,7 @@ def load_dataset(path: str | Path, cfg: dict | None = None) -> Dataset:
     docs["year"] = pd.to_numeric(docs["year"], errors="coerce").fillna(0).astype(int)
 
     key = f"{path.resolve()}|{(path / 'enrollments.csv').stat().st_mtime_ns}|{cfg.get('anonymize_ids')}"
-    return Dataset(path, bl, students, enr, surveys, docs, warnings, key, timetable)
+    return Dataset(path, bl, students, enr, surveys, docs, warnings, key, timetable, raw, cleaning)
 
 
 def validate_folder(path: str | Path, cfg: dict | None = None) -> tuple[bool, list[str]]:

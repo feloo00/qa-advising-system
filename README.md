@@ -69,6 +69,17 @@ qa_system/
 
 Note: predictions and recommendations are decision support for a human advisor, not guarantees.
 
+## Data pipeline (raw -> clean -> prepared -> modelled)
+
+The synthetic export is **deliberately dirty** (`qa_system/dirt.py`): missing scores/instructors/ratings, duplicate rows, the same
+status or term written in several ways, impossible values (score 999, rating 7). `qa_system/cleaning.py` repairs it at load time
+(duplicates dropped, labels standardised, impossible values -> missing -> imputed with the median of the most specific group) and
+logs every action; the raw tables stay available. The **Data Pipeline** page shows each stage with visuals before and after:
+raw quality report and charts, cleaning log, exploration, feature engineering / scaling (Standard, MinMax, Robust) / one-hot
+encoding / feature relevance, and the modelling choices. Algorithms: mining (k-means, association rules, Apriori, order effects),
+ML (gradient boosting, logistic regression), **deep learning** (MLP neural network, compared with logistic regression and
+gradient boosting in the early-warning model and available in the Data Lab), and optimisation (knapsack / MILP).
+
 ## Data Lab (general analysis workbench)
 
 Page **Data Lab** works with *any* CSV/Excel table: no column name is hard-coded. Tabs follow the course requirements:
