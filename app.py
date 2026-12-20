@@ -86,7 +86,9 @@ def gate():
 def get_dataset(path: str, cfg_json: str, stamp: float):
     cfg = json.loads(cfg_json)
     p = Path(path)
-    if not (p / "bylaws.json").exists():
+    if p.name == "synthetic" and not synth.is_current(p):      # missing or built by an older version of the generator
+        synth.generate(p, seed=cfg.get("seed", 42))
+    elif not (p / "bylaws.json").exists():
         synth.generate(p, seed=cfg.get("seed", 42))
     return load_dataset(p, cfg)
 

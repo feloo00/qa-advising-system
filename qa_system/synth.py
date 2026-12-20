@@ -541,6 +541,15 @@ def make_timetable(bl: Bylaws, rng: np.random.Generator) -> pd.DataFrame:
 
 
 # ------------------------------------------------------------------------------ main
+# bump when the generated files change shape (e.g. dirty raw export), so a stale data/synthetic folder is rebuilt
+GEN_VERSION = "2-dirty-raw"
+
+
+def is_current(out_dir: str | Path) -> bool:
+    f = Path(out_dir) / ".gen_version"
+    return (Path(out_dir) / "bylaws.json").exists() and f.exists() and f.read_text().strip() == GEN_VERSION
+
+
 def generate(out_dir: str | Path, seed: int = 42, verbose: bool = False) -> Path:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -559,6 +568,7 @@ def generate(out_dir: str | Path, seed: int = 42, verbose: bool = False) -> Path
     d_students.to_csv(out / "students.csv", index=False)
     d_enr.to_csv(out / "enrollments.csv", index=False)
     d_surveys.to_csv(out / "surveys.csv", index=False)
+    (out / ".gen_version").write_text(GEN_VERSION)
     if verbose:
         print(f"students={len(students)} enrollments={len(enr)} surveys={len(surveys)}")
     return out
